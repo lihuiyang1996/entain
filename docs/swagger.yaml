@@ -1,0 +1,118 @@
+definitions:
+  domain.BalanceResponse:
+    properties:
+      balance:
+        type: string
+      userId:
+        type: integer
+    type: object
+  domain.TransactionRequest:
+    properties:
+      amount:
+        type: string
+      state:
+        enum:
+        - win
+        - lose
+        type: string
+      transactionId:
+        type: string
+    required:
+    - amount
+    - state
+    - transactionId
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: A simple Balance API service
+  title: Entain Balance API
+  version: "1.0"
+paths:
+  /health:
+    get:
+      description: Returns OK if the service is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Health Check
+      tags:
+      - Health
+  /user/{userId}/balance:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve the balance information of the user by user ID
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.BalanceResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Get User Balance
+      tags:
+      - User
+  /user/{userId}/transaction:
+    post:
+      consumes:
+      - application/json
+      description: Process a transaction to update the user's balance based on the
+        given user ID
+      parameters:
+      - description: User ID
+        in: path
+        name: userId
+        required: true
+        type: integer
+      - description: Source type (game, server, payment)
+        in: header
+        name: Source-Type
+        required: true
+        type: string
+      - description: Transaction request payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/domain.TransactionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Update User Balance
+      tags:
+      - User
+schemes:
+- http
+swagger: "2.0"

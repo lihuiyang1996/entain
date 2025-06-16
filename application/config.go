@@ -1,0 +1,39 @@
+package application
+
+import (
+	"github.com/spf13/viper"
+	"log"
+)
+
+type Env struct {
+	AppEnv           string `mapstructure:"APP_ENV"`
+	ServerAddress    string `mapstructure:"SERVER_ADDRESS"`
+	ContextTimeout   int    `mapstructure:"CONTEXT_TIMEOUT"`
+	PostgresHost     string `mapstructure:"POSTGRES_HOST"`
+	PostgresPort     string `mapstructure:"POSTGRES_PORT"`
+	PostgresUser     string `mapstructure:"POSTGRES_USER"`
+	PostgresPassword string `mapstructure:"POSTGRES_PASSWORD"`
+	PostgresName     string `mapstructure:"POSTGRES_NAME"`
+}
+
+// LoadEnv loads .env file if present
+func LoadEnv() *Env {
+	env := Env{}
+	viper.SetConfigFile(".env")
+
+	err := viper.ReadInConfig()
+	if err != nil {
+		log.Fatal("Can't find the file .env : ", err)
+	}
+
+	err = viper.Unmarshal(&env)
+	if err != nil {
+		log.Fatal("Environment can't be loaded: ", err)
+	}
+
+	if env.AppEnv == "development" {
+		log.Println("The App is running in development env")
+	}
+
+	return &env
+}
