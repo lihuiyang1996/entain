@@ -1,6 +1,6 @@
 
 
-# Entain Test task
+# Task
 
 The main goal of this test task is a develop the application for processing the incoming requests from the 3d-party providers.
 
